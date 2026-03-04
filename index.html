@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OOB — Playbook Cybersécurité 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════ */
+:root {
+  --white:        #FFFFFF;
+  --parchment:    #FBF9F6;
+  --parchment-2:  #F5F1EB;
+  --parchment-3:  #EDE8DF;
+  --orange:       #FF5500;
+  --orange-2:     #FF7A33;
+  --orange-pale:  #FFF4EE;
+  --orange-pale2: #FFE4D0;
+  --orange-ink:   #CC3D00;
+  --navy:         #18284A;
+  --navy-2:       #1F3260;
+  --navy-light:   #243875;
+  --ink:          #2D3748;
+  --body:         #3D4A5C;
+  --muted:        #697589;
+  --muted-2:      #9BA8BA;
+  --rule:         #E8E2D9;
+  --rule-2:       #D8D0C4;
+  --emerald:      #0A7C5C;
+  --emerald-bg:   #EDFBF6;
+  --emerald-bd:   rgba(10,124,92,0.18);
+  --red:          #C0392B;
+  --red-bg:       #FEF3F2;
+  --red-bd:       rgba(192,57,43,0.18);
+  --amber:        #A05C00;
+  --amber-bg:     #FFFBF0;
+  --sh-xs: 0 1px 3px rgba(24,40,74,0.06);
+  --sh-sm: 0 2px 8px rgba(24,40,74,0.07), 0 1px 3px rgba(24,40,74,0.04);
+  --sh-md: 0 8px 24px rgba(24,40,74,0.09), 0 2px 8px rgba(24,40,74,0.05);
+  --sh-lg: 0 20px 56px rgba(24,40,74,0.11), 0 6px 20px rgba(24,40,74,0.06);
+  --sh-xl: 0 32px 80px rgba(24,40,74,0.14), 0 12px 32px rgba(24,40,74,0.08);
+  --r2: 4px; --r4: 8px; --r8: 14px; --r12: 20px; --r16: 26px; --r24: 40px;
+}
+
+/* ═══════════════════════════════════════════
+   RESET
+═══════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--parchment);color:var(--body);line-height:1.72;overflow-x:hidden;font-size:15px;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:var(--parchment-2);}
+::-webkit-scrollbar-thumb{background:var(--orange);border-radius:2px;}
+strong{color:var(--ink);font-weight:700;}
+em{font-style:italic;}
+
+/* ═══════════════════════════════════════════
+   UTILITIES
+═══════════════════════════════════════════ */
+#progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--orange),var(--orange-2));z-index:9999;width:0%;box-shadow:0 0 8px rgba(255,85,0,0.5);}
+
+.reveal{opacity:0;transform:translateY(32px);transition:opacity 0.85s cubic-bezier(0.16,1,0.3,1),transform 0.85s cubic-bezier(0.16,1,0.3,1);}
+.reveal.fl{transform:translateX(-32px);}
+.reveal.fr{transform:translateX(32px);}
+.reveal.fs{transform:scale(0.97) translateY(16px);}
+.reveal.vis{opacity:1;transform:none;}
+
+/* ═══════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════ */
+#hdr{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  height:70px;padding:0 52px;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:background .35s,border-color .35s,box-shadow .35s;
+  border-bottom:1px solid transparent;
+}
+#hdr.s{
+  background:rgba(251,249,246,0.95);
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  border-color:var(--rule);
+  box-shadow:var(--sh-xs);
+}
+
+/* ── OOB LOGO SVG ── */
+.logo-link{text-decoration:none;display:flex;align-items:center;}
+.logo-svg{height:46px;width:auto;}
+
+/* ── NAV ── */
+#nav{display:flex;align-items:center;gap:4px;}
+#nav a{font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--muted);text-decoration:none;padding:7px 13px;border-radius:var(--r4);transition:color .2s,background .2s;}
+#nav a:hover{color:var(--navy);background:var(--parchment-2);}
+.ntag{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--red);background:var(--red-bg);border:1px solid var(--red-bd);padding:6px 13px;border-radius:40px;white-space:nowrap;margin-left:8px;}
+.ndot{width:6px;height:6px;background:var(--red);border-radius:50%;animation:pulse 1.3s ease-in-out infinite;flex-shrink:0;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.75);}}
+
+/* ── SIDENAV ── */
+#snav{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:800;display:flex;flex-direction:column;gap:9px;}
+.sd{width:7px;height:7px;border-radius:50%;background:var(--rule-2);cursor:pointer;transition:all .3s;position:relative;}
+.sd:hover,.sd.a{background:var(--orange);}
+.sd.a{height:22px;border-radius:4px;box-shadow:0 0 8px rgba(255,85,0,.35);}
+.sd::after{content:attr(data-l);position:absolute;right:16px;top:50%;transform:translateY(-50%);background:var(--navy);color:#fff;font-size:10px;font-weight:700;padding:3px 9px;border-radius:3px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s;}
+.sd:hover::after{opacity:1;}
+
+/* ═══════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════ */
+#hero{
+  min-height:100vh;
+  padding:110px 52px 90px;
+  background:var(--white);
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:center;
+}
+
+/* Geometric background shapes */
+.hbg-1{position:absolute;top:-80px;right:-80px;width:600px;height:600px;border-radius:50%;background:radial-gradient(ellipse,var(--orange-pale) 0%,transparent 68%);pointer-events:none;}
+.hbg-2{position:absolute;bottom:-120px;left:-60px;width:400px;height:400px;border-radius:50%;background:radial-gradient(ellipse,rgba(24,40,74,.04) 0%,transparent 70%);pointer-events:none;}
+.hbg-3{position:absolute;top:40%;right:8%;width:320px;height:320px;border:1px solid rgba(255,85,0,.07);border-radius:50%;pointer-events:none;animation:spin 30s linear infinite;}
+.hbg-4{position:absolute;top:38%;right:6%;width:420px;height:420px;border:1px solid rgba(255,85,0,.04);border-radius:50%;pointer-events:none;animation:spin 50s linear infinite reverse;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.hero-inner{max-width:1180px;margin:0 auto;width:100%;position:relative;z-index:1;}
+
+/* Eyebrow badge */
+.h-eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--orange-pale);border:1px solid var(--orange-pale2);
+  color:var(--orange);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  padding:7px 15px;border-radius:40px;margin-bottom:36px;
+  opacity:0;animation:fadeUp .6s .4s forwards;
+}
+.h-edot{width:5px;height:5px;background:var(--orange);border-radius:50%;}
+
+/* Main headline */
+.h-h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(52px,7.5vw,108px);
+  font-weight:900;line-height:.94;
+  letter-spacing:-.025em;color:var(--navy);
+  max-width:900px;margin-bottom:36px;
+  opacity:0;animation:fadeUp .9s .6s forwards;
+}
+.h-h1 .orange{color:var(--orange);}
+.h-h1 .italic{font-style:italic;font-weight:400;color:var(--muted);}
+
+.h-sub{
+  font-size:clamp(16px,1.6vw,19px);font-weight:400;
+  color:var(--muted);line-height:1.8;max-width:560px;
+  margin-bottom:60px;
+  opacity:0;animation:fadeUp .7s .85s forwards;
+}
+
+/* Metric row */
+.h-metrics{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border:1px solid var(--rule);border-radius:var(--r12);
+  overflow:hidden;max-width:860px;
+  box-shadow:var(--sh-md);
+  opacity:0;animation:fadeUp .7s 1.05s forwards;
+}
+.hm{padding:26px 22px;border-right:1px solid var(--rule);background:var(--white);transition:background .3s;}
+.hm:last-child{border-right:none;}
+.hm:hover{background:var(--parchment);}
+.hm-n{font-family:'Playfair Display',serif;font-size:clamp(26px,3vw,38px);font-weight:700;color:var(--navy);line-height:1;display:block;margin-bottom:5px;}
+.hm-n .u{color:var(--orange);}
+.hm-l{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--muted);line-height:1.4;}
+
+/* Ticker bar */
+.h-ticker{
+  position:absolute;bottom:0;left:0;right:0;
+  background:var(--navy);padding:11px 52px;
+  display:flex;align-items:center;gap:18px;
+  font-size:12px;font-weight:500;letter-spacing:.03em;
+}
+.htag{flex-shrink:0;background:var(--red);color:#fff;font-size:9px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;padding:3px 9px;border-radius:3px;display:flex;align-items:center;gap:5px;}
+.htdot{width:4px;height:4px;background:#fff;border-radius:50%;animation:pulse .9s infinite;}
+.h-ticker-text{color:rgba(255,255,255,.8);}
+.h-ticker-text strong{color:rgba(255,255,255,.95);font-weight:700;}
+.h-ticker-count{color:var(--orange-2);font-weight:700;font-family:'DM Mono',monospace;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);}}
+
+/* ═══════════════════════════════════════════
+   SECTION BASE
+═══════════════════════════════════════════ */
+.s{padding:112px 52px;position:relative;}
+.si{max-width:1180px;margin:0 auto;}
+
+.s-eye{display:inline-flex;align-items:center;gap:10px;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--orange);margin-bottom:18px;}
+.s-eye::before{content:'';display:inline-block;width:18px;height:2px;background:var(--orange);}
+
+.s-h2{font-family:'Playfair Display',serif;font-size:clamp(38px,4.8vw,64px);font-weight:700;color:var(--navy);line-height:1.06;letter-spacing:-.015em;margin-bottom:18px;}
+.s-h2 em{font-style:italic;color:var(--orange);font-weight:400;}
+
+.s-lead{font-size:clamp(15px,1.4vw,17px);color:var(--muted);line-height:1.85;max-width:600px;margin-bottom:60px;}
+
+/* ═══════════════════════════════════════════
+   01 — LA RÉALITÉ
+═══════════════════════════════════════════ */
+#realite{background:var(--parchment);}
+
+.r-grid{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start;}
+
+/* Quote card */
+.r-quote{
+  margin-top:40px;
+  background:var(--navy);border-radius:var(--r12);
+  padding:38px 44px;position:relative;overflow:hidden;
+}
+.r-quote::before{content:'\201C';position:absolute;top:-28px;left:10px;font-family:'Playfair Display',serif;font-size:180px;color:rgba(255,255,255,.04);line-height:1;pointer-events:none;}
+.r-quote p{font-family:'Playfair Display',serif;font-size:clamp(16px,1.6vw,20px);font-style:italic;font-weight:400;color:rgba(255,255,255,.9);line-height:1.7;position:relative;z-index:1;}
+.r-quote p strong{font-style:normal;font-weight:700;color:var(--orange-2);}
+.r-quote-foot{margin-top:20px;padding-top:18px;border-top:1px solid rgba(255,255,255,.1);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.3);}
+
+/* Stat cards */
+.stat-stack{display:flex;flex-direction:column;gap:14px;}
+.sc{
+  background:var(--white);border:1px solid var(--rule);border-radius:var(--r8);
+  padding:26px 30px;display:flex;align-items:center;gap:22px;
+  box-shadow:var(--sh-xs);
+  transition:box-shadow .3s,transform .3s,border-color .3s;cursor:default;
+}
+.sc:hover{box-shadow:var(--sh-md);transform:translateX(5px);border-color:var(--orange-pale2);}
+.sc-n{font-family:'Playfair Display',serif;font-size:clamp(34px,3.5vw,44px);font-weight:700;color:var(--navy);line-height:1;white-space:nowrap;flex-shrink:0;min-width:100px;}
+.sc-n .a{color:var(--orange);}
+.sc-info h4{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:3px;}
+.sc-info p{font-size:13px;color:var(--muted);line-height:1.55;}
+.sc.danger{background:var(--red-bg);border-color:var(--red-bd);}
+.sc.danger .sc-n{color:var(--red);}
+
+/* ═══════════════════════════════════════════
+   02 — IDENTITÉ
+═══════════════════════════════════════════ */
+#identite{background:var(--white);}
+
+.shift{display:grid;grid-template-columns:1fr 1fr;gap:3px;border-radius:var(--r16);overflow:hidden;box-shadow:var(--sh-xl);margin-bottom:56px;}
+.shift-b{background:var(--parchment-2);padding:52px 46px;}
+.shift-a{background:var(--navy);padding:52px 46px;position:relative;overflow:hidden;}
+.shift-a::before{content:'';position:absolute;top:0;right:0;width:280px;height:280px;background:radial-gradient(circle,rgba(255,85,0,.12),transparent 70%);pointer-events:none;}
+
+.sh-tag{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin-bottom:20px;display:flex;align-items:center;gap:7px;}
+.shift-b .sh-tag{color:var(--muted-2);}
+.shift-a .sh-tag{color:var(--orange);}
+.sh-tdot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.shift-b .sh-tdot{background:var(--muted-2);}
+.shift-a .sh-tdot{background:var(--orange);animation:pulse 1.5s infinite;}
+
+.sh-title{font-family:'Playfair Display',serif;font-size:clamp(22px,2.4vw,30px);font-weight:700;line-height:1.15;margin-bottom:28px;}
+.shift-b .sh-title{color:var(--muted);}
+.shift-a .sh-title{color:var(--white);}
+
+.sh-list{list-style:none;display:flex;flex-direction:column;gap:11px;}
+.sh-list li{font-size:13.5px;line-height:1.55;display:flex;align-items:flex-start;gap:10px;}
+.shift-b .sh-list li{color:var(--muted);}
+.shift-a .sh-list li{color:rgba(255,255,255,.85);}
+.sh-list li span.ic{flex-shrink:0;font-weight:700;margin-top:.1em;}
+.shift-b .sh-list li .ic{color:var(--rule-2);}
+.shift-a .sh-list li .ic{color:var(--orange);}
+
+.id-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.idc{background:var(--white);border:1px solid var(--rule);border-radius:var(--r12);padding:34px 28px;box-shadow:var(--sh-xs);transition:box-shadow .3s,transform .3s,border-color .3s;}
+.idc:hover{box-shadow:var(--sh-md);transform:translateY(-4px);border-color:var(--orange-pale2);}
+.idc-ic{width:44px;height:44px;border-radius:10px;background:var(--orange-pale);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:18px;}
+.idc h3{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px;line-height:1.3;}
+.idc p{font-size:13px;color:var(--muted);line-height:1.72;}
+
+/* ═══════════════════════════════════════════
+   03 — MÉTHODE
+═══════════════════════════════════════════ */
+#methode{background:var(--parchment);}
+
+.m-wrap{display:grid;grid-template-columns:300px 1fr;gap:56px;align-items:start;}
+
+/* Sticky sidebar */
+.m-sidebar{position:sticky;top:90px;}
+.m-nav-title{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted-2);margin-bottom:16px;padding-left:20px;}
+.m-nav-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--r4);cursor:pointer;text-decoration:none;transition:background .2s;}
+.m-nav-item:hover,.m-nav-item.a{background:var(--white);box-shadow:var(--sh-xs);}
+.m-nav-item.a .m-ndot{background:var(--orange);border-color:var(--orange);}
+.m-nav-item.a .m-ntext{color:var(--navy);}
+.m-ndot{width:7px;height:7px;border-radius:50%;flex-shrink:0;border:2px solid var(--rule-2);transition:all .3s;}
+.m-ntext{font-size:12.5px;font-weight:600;color:var(--muted);}
+
+.psy-note{margin-top:24px;padding:18px 20px;border-radius:var(--r8);}
+.psy-note.amber{background:var(--amber-bg);border:1px solid rgba(160,92,0,.15);}
+.psy-note.green{background:var(--emerald-bg);border:1px solid var(--emerald-bd);}
+.pn-title{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:7px;display:flex;align-items:center;gap:6px;}
+.psy-note.amber .pn-title{color:var(--amber);}
+.psy-note.green .pn-title{color:var(--emerald);}
+.psy-note p{font-size:12px;color:var(--body);line-height:1.65;}
+
+/* Step cards */
+.m-steps{display:flex;flex-direction:column;gap:20px;}
+
+.step{background:var(--white);border:1px solid var(--rule);border-radius:var(--r16);overflow:hidden;box-shadow:var(--sh-sm);transition:box-shadow .3s;}
+.step:hover{box-shadow:var(--sh-md);}
+
+.step-hd{padding:26px 34px;display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--rule);background:var(--parchment);}
+.step-num{width:42px;height:42px;background:var(--orange);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff;flex-shrink:0;}
+.step-phase{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
+.step-title{font-size:16px;font-weight:700;color:var(--navy);line-height:1.2;}
+
+.step-bd{padding:34px;}
+
+/* Script bubble */
+.script{
+  background:var(--parchment);
+  border-left:3px solid var(--orange);
+  border-radius:0 var(--r4) var(--r4) 0;
+  padding:22px 26px;
+  font-family:'Playfair Display',serif;
+  font-size:clamp(14.5px,1.4vw,16.5px);
+  font-style:italic;font-weight:400;
+  color:var(--navy);line-height:1.85;
+  margin-bottom:18px;
+  position:relative;
+}
+.script .ph{font-style:normal;font-weight:700;color:var(--orange);background:var(--orange-pale);padding:1px 6px;border-radius:3px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12.5px;}
+
+/* Copy button */
+.copy-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);border:1px solid var(--rule-2);background:var(--white);
+  padding:6px 12px;border-radius:var(--r2);cursor:pointer;
+  transition:all .2s;margin-bottom:16px;
+}
+.copy-btn:hover{color:var(--orange);border-color:var(--orange-pale2);background:var(--orange-pale);}
+.copy-btn.done{color:var(--emerald);border-color:var(--emerald-bd);background:var(--emerald-bg);}
+
+/* Tips row */
+.tips{display:flex;gap:10px;flex-wrap:wrap;}
+.tip{display:flex;align-items:flex-start;gap:8px;background:var(--emerald-bg);border:1px solid var(--emerald-bd);border-radius:var(--r4);padding:10px 13px;flex:1;min-width:180px;}
+.tip-ic{font-size:13px;flex-shrink:0;margin-top:1px;}
+.tip-t{font-size:11.5px;font-weight:600;color:var(--emerald);line-height:1.55;}
+
+/* Silence block */
+.silence{
+  background:var(--navy);border-radius:var(--r16);
+  padding:60px 52px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.silence::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center top,rgba(255,85,0,.1),transparent 55%);pointer-events:none;}
+.sil-lbl{font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--orange);margin-bottom:22px;position:relative;}
+.sil-q{font-family:'Playfair Display',serif;font-size:clamp(20px,3vw,34px);font-style:italic;font-weight:400;color:var(--white);line-height:1.42;max-width:740px;margin:0 auto 24px;position:relative;}
+.sil-q strong{font-style:normal;font-weight:700;color:var(--orange-2);}
+.sil-note{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.28);position:relative;display:flex;align-items:center;justify-content:center;gap:14px;}
+.sil-note::before,.sil-note::after{content:'';width:28px;height:1px;background:rgba(255,255,255,.18);}
+
+/* ═══════════════════════════════════════════
+   04 — ARGUMENTS
+═══════════════════════════════════════════ */
+#arguments{background:var(--white);}
+
+.arg-hdr{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:end;margin-bottom:52px;}
+.arg-hdr-r{padding-bottom:6px;font-size:16px;color:var(--muted);line-height:1.85;}
+
+.arg-t{width:100%;border-collapse:collapse;border-radius:var(--r12);overflow:hidden;box-shadow:var(--sh-md);}
+.arg-t thead th{background:var(--navy);color:rgba(255,255,255,.65);font-size:10px;font-weight:700;letter-spacing:.17em;text-transform:uppercase;padding:16px 22px;text-align:left;}
+.arg-t tbody tr{background:var(--white);transition:background .25s;}
+.arg-t tbody tr:nth-child(even){background:var(--parchment);}
+.arg-t tbody tr:hover{background:var(--orange-pale);}
+.arg-t td{padding:26px 22px;vertical-align:top;border-bottom:1px solid var(--rule);}
+.arg-t tbody tr:last-child td{border-bottom:none;}
+.arg-need{font-size:13.5px;font-weight:800;color:var(--navy);line-height:1.25;white-space:nowrap;}
+.arg-use{font-size:13px;color:var(--body);line-height:1.7;}
+.arg-ben{font-size:13px;color:var(--emerald);line-height:1.7;font-weight:500;}
+
+/* ═══════════════════════════════════════════
+   05 — ROI
+═══════════════════════════════════════════ */
+#roi{background:var(--parchment);}
+
+.roi-grid{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start;}
+
+/* Price card */
+.roi-pc{background:var(--white);border:1px solid var(--rule);border-radius:var(--r16);padding:46px 42px;box-shadow:var(--sh-lg);position:relative;overflow:hidden;}
+.roi-pc::before{content:'';position:absolute;top:0;right:0;width:240px;height:240px;background:radial-gradient(circle,var(--orange-pale),transparent 68%);pointer-events:none;}
+.roi-lbl{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--orange);margin-bottom:14px;}
+.roi-amt{display:flex;align-items:flex-start;gap:3px;line-height:1;margin-bottom:8px;}
+.roi-cur{font-family:'Playfair Display',serif;font-size:26px;font-weight:400;color:var(--navy);margin-top:10px;}
+.roi-int{font-family:'Playfair Display',serif;font-size:clamp(70px,10vw,120px);font-weight:900;color:var(--navy);letter-spacing:-.03em;}
+.roi-dec{font-family:'Playfair Display',serif;font-size:clamp(36px,5vw,56px);font-weight:700;color:var(--orange);margin-top:10px;}
+.roi-per{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:28px;}
+.roi-qbox{background:var(--navy);border-radius:var(--r8);padding:22px 26px;}
+.roi-qbox p{font-family:'Playfair Display',serif;font-size:clamp(14px,1.4vw,16.5px);font-style:italic;font-weight:400;color:rgba(255,255,255,.9);line-height:1.7;}
+.roi-qbox p strong{font-style:normal;font-weight:700;color:var(--orange-2);}
+
+/* Breakdown */
+.roi-bk{background:var(--white);border:1px solid var(--rule);border-radius:var(--r16);overflow:hidden;box-shadow:var(--sh-md);}
+.bk-hdr{padding:22px 30px;border-bottom:1px solid var(--rule);background:var(--parchment-2);font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);}
+.bk-row{display:flex;justify-content:space-between;align-items:center;padding:22px 30px;border-bottom:1px solid var(--rule);transition:background .2s;}
+.bk-row:hover{background:var(--parchment);}
+.bk-name{font-size:14.5px;font-weight:600;color:var(--navy);margin-bottom:3px;}
+.bk-det{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);}
+.bk-price{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--navy);}
+.bk-price span{color:var(--orange);font-size:16px;vertical-align:super;}
+.bk-tot{display:flex;justify-content:space-between;align-items:center;padding:26px 30px;background:var(--navy);}
+.bt-lbl{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.45);}
+.bt-day{font-size:11px;font-weight:600;color:var(--orange);margin-top:3px;}
+.bt-num{font-family:'Playfair Display',serif;font-size:40px;font-weight:700;color:var(--white);}
+.bt-num span{color:var(--orange);}
+
+/* VS comparison */
+.roi-vs{grid-column:1/-1;background:var(--white);border:1px solid var(--rule);border-radius:var(--r16);display:grid;grid-template-columns:1fr 60px 1fr;overflow:hidden;box-shadow:var(--sh-md);}
+.vs-s{padding:44px 38px;text-align:center;}
+.vs-s.r{background:var(--red-bg);}
+.vs-s.g{background:var(--emerald-bg);}
+.vs-tag{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin-bottom:14px;}
+.vs-s.r .vs-tag{color:var(--red);}
+.vs-s.g .vs-tag{color:var(--emerald);}
+.vs-n{font-family:'Playfair Display',serif;font-size:clamp(34px,4vw,50px);font-weight:700;line-height:1;margin-bottom:10px;}
+.vs-s.r .vs-n{color:var(--red);}
+.vs-s.g .vs-n{color:var(--emerald);}
+.vs-d{font-size:13px;color:var(--muted);line-height:1.6;}
+.vs-mid{background:var(--rule);display:flex;align-items:center;justify-content:center;}
+.vs-mid::before{content:'ou';font-family:'Playfair Display',serif;font-size:22px;font-style:italic;color:var(--muted);}
+
+/* Calculator */
+.roi-calc{
+  grid-column:1/-1;
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);
+  border-radius:var(--r16);padding:48px 52px;
+  display:grid;grid-template-columns:1fr 1fr;gap:52px;
+  align-items:center;box-shadow:var(--sh-xl);
+}
+.rc-title{font-family:'Playfair Display',serif;font-size:clamp(20px,2.4vw,28px);font-weight:700;color:var(--white);margin-bottom:6px;line-height:1.2;}
+.rc-sub{font-size:13px;color:rgba(255,255,255,.45);margin-bottom:30px;}
+.rc-field{margin-bottom:26px;}
+.rc-field label{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:10px;}
+.rc-slider{width:100%;-webkit-appearance:none;appearance:none;height:4px;background:rgba(255,255,255,.15);border-radius:2px;outline:none;cursor:pointer;}
+.rc-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:var(--orange);cursor:pointer;box-shadow:0 0 10px rgba(255,85,0,.4);transition:transform .2s,box-shadow .2s;}
+.rc-slider::-webkit-slider-thumb:hover{transform:scale(1.2);box-shadow:0 0 18px rgba(255,85,0,.6);}
+.rc-val{font-family:'DM Mono',monospace;font-size:20px;font-weight:500;color:var(--white);margin-top:9px;display:block;}
+.rc-val span{color:var(--orange);}
+
+.rc-r-lbl{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:6px;}
+.rc-cost{font-family:'Playfair Display',serif;font-size:clamp(42px,5.5vw,66px);font-weight:900;color:var(--white);line-height:1;}
+.rc-cost span{color:var(--orange);}
+.rc-pd{font-size:12px;font-weight:600;color:rgba(255,255,255,.4);margin-bottom:24px;}
+.rc-div{height:1px;background:rgba(255,255,255,.1);margin-bottom:24px;}
+.rc-risk-lbl{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:6px;}
+.rc-risk{font-family:'Playfair Display',serif;font-size:clamp(26px,3vw,38px);font-weight:700;color:var(--red);line-height:1;margin-bottom:4px;}
+.rc-risk-d{font-size:11px;color:rgba(255,255,255,.35);}
+.rc-pill{margin-top:18px;display:inline-flex;align-items:center;gap:8px;background:rgba(10,124,92,.2);border:1px solid rgba(10,124,92,.3);border-radius:40px;padding:7px 16px;font-size:11.5px;font-weight:700;color:#6EE7B7;}
+
+/* ═══════════════════════════════════════════
+   06 — L'ARSENAL
+═══════════════════════════════════════════ */
+#arsenal{background:var(--white);}
+
+/* MRL banner */
+.mrl-banner{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);
+  border-radius:var(--r12);padding:22px 30px;
+  display:flex;align-items:center;gap:18px;
+  box-shadow:var(--sh-md);margin-bottom:36px;
+}
+.mrl-ic{font-size:26px;flex-shrink:0;}
+.mrl-lbl{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--orange);margin-bottom:5px;}
+.mrl-text{font-size:14.5px;font-weight:600;color:var(--white);line-height:1.5;}
+.mrl-text strong{color:var(--orange-2);}
+
+/* Product cards */
+.prod-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:36px;}
+.prod{border:1px solid var(--rule);border-radius:var(--r16);overflow:hidden;box-shadow:var(--sh-sm);transition:box-shadow .3s,transform .3s;}
+.prod:hover{box-shadow:var(--sh-lg);transform:translateY(-4px);}
+.prod-hd{padding:30px 34px 26px;background:var(--parchment-2);border-bottom:1px solid var(--rule);}
+.prod-type{font-size:10px;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:var(--orange);margin-bottom:7px;}
+.prod-name{font-family:'Playfair Display',serif;font-size:clamp(22px,2.5vw,30px);font-weight:700;color:var(--navy);line-height:1.1;margin-bottom:10px;}
+.prod-price{display:inline-block;font-family:'DM Mono',monospace;font-size:11.5px;color:var(--emerald);background:var(--emerald-bg);border:1px solid var(--emerald-bd);padding:4px 11px;border-radius:3px;}
+.prod-bd{padding:30px 34px;background:var(--white);}
+.prod-ul{list-style:none;display:flex;flex-direction:column;margin-bottom:24px;}
+.prod-ul li{font-size:13px;color:var(--body);line-height:1.55;padding:11px 0;border-bottom:1px solid var(--rule);display:flex;gap:9px;align-items:flex-start;transition:color .2s,padding-left .2s;}
+.prod-ul li:last-child{border-bottom:none;}
+.prod-ul li:hover{color:var(--navy);padding-left:3px;}
+.prod-ul li::before{content:'→';color:var(--orange);font-weight:700;flex-shrink:0;}
+.prod-meta{background:var(--parchment);border-radius:var(--r4);padding:18px 20px;border-left:3px solid var(--orange);}
+.pm-lbl{font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--orange);margin-bottom:5px;}
+.prod-meta p{font-family:'Playfair Display',serif;font-size:14.5px;font-style:italic;font-weight:400;color:var(--navy);line-height:1.65;}
+
+/* Analogy */
+.analogy{background:var(--navy);border-radius:var(--r12);padding:40px 52px;display:flex;align-items:center;gap:28px;}
+.an-ic{width:60px;height:60px;background:rgba(255,85,0,.12);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
+.an-lbl{font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:6px;}
+.an-text{font-family:'Playfair Display',serif;font-size:clamp(17px,2vw,22px);font-style:italic;font-weight:400;color:var(--white);line-height:1.5;}
+.an-text strong{font-style:normal;font-weight:700;color:var(--orange-2);}
+
+/* ═══════════════════════════════════════════
+   07 — OBJECTIONS
+═══════════════════════════════════════════ */
+#objections{background:var(--parchment);}
+
+.obj-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;}
+.obj{background:var(--white);border:1px solid var(--rule);border-radius:var(--r12);overflow:hidden;box-shadow:var(--sh-xs);transition:box-shadow .3s;}
+.obj:hover{box-shadow:var(--sh-md);}
+.obj-q{padding:18px 22px;background:var(--red-bg);border-bottom:1px solid var(--red-bd);display:flex;align-items:flex-start;gap:11px;}
+.obj-q-lbl{font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:4px;}
+.obj-q-text{font-size:13.5px;font-weight:600;color:var(--navy);line-height:1.4;font-style:italic;}
+.obj-a{padding:18px 22px;display:flex;align-items:flex-start;gap:11px;}
+.obj-a-lbl{font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--emerald);margin-bottom:4px;}
+.obj-a-text{font-family:'Playfair Display',serif;font-size:14px;font-style:italic;font-weight:400;color:var(--body);line-height:1.68;}
+.obj-a-text strong{font-style:normal;color:var(--navy);}
+
+/* ═══════════════════════════════════════════
+   08 — LE CODE
+═══════════════════════════════════════════ */
+#code{background:var(--white);}
+.code-wrap{max-width:800px;margin:0 auto;text-align:center;}
+.code-wrap .s-lead{margin-left:auto;margin-right:auto;}
+
+.code-list{list-style:none;text-align:left;margin-bottom:52px;}
+.code-li{display:grid;grid-template-columns:52px 1fr;gap:22px;padding:22px 0;border-bottom:1px solid var(--rule);align-items:start;transition:padding-left .3s;cursor:default;}
+.code-li:first-child{border-top:1px solid var(--rule);}
+.code-li:hover{padding-left:7px;}
+.code-li-n{font-family:'Playfair Display',serif;font-size:34px;font-weight:400;color:var(--rule-2);line-height:1;text-align:center;transition:color .3s;}
+.code-li:hover .code-li-n{color:var(--orange);}
+.code-li-t{padding-top:5px;font-size:14.5px;color:var(--body);line-height:1.75;}
+.code-li-t strong{color:var(--navy);}
+
+.code-seal{background:var(--navy);border-radius:var(--r16);padding:46px 52px;}
+.code-seal p{font-family:'Playfair Display',serif;font-size:clamp(16px,1.9vw,21px);font-style:italic;font-weight:400;color:rgba(255,255,255,.9);line-height:1.7;}
+.code-seal p strong{font-style:normal;font-weight:700;color:var(--orange-2);}
+
+/* ═══════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════ */
+footer{background:var(--navy);padding:68px 52px 44px;}
+.ft{max-width:1180px;margin:0 auto;}
+.ft-top{display:grid;grid-template-columns:1fr auto 1fr;gap:56px;align-items:center;padding-bottom:44px;border-bottom:1px solid rgba(255,255,255,.08);}
+.ft-logo{filter:brightness(0) invert(1);opacity:.88;height:42px;width:auto;display:block;margin-bottom:14px;}
+.ft-tag{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:10px;}
+.ft-p{font-size:13px;color:rgba(255,255,255,.4);line-height:1.7;max-width:300px;}
+.ft-p strong{color:rgba(255,255,255,.65);font-weight:600;}
+.ft-sep{width:1px;height:70px;background:linear-gradient(to bottom,transparent,rgba(255,255,255,.2),transparent);}
+.ft-r{text-align:right;}
+.ft-by{font-size:9px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.25);margin-bottom:10px;}
+.ft-name{font-family:'Playfair Display',serif;font-size:clamp(20px,2.5vw,28px);font-style:italic;font-weight:400;color:var(--white);margin-bottom:3px;}
+.ft-title{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);}
+.ft-bot{max-width:1180px;margin:0 auto;padding-top:22px;display:flex;justify-content:space-between;align-items:center;}
+.ft-bot p{font-size:11px;color:rgba(255,255,255,.2);letter-spacing:.04em;}
+.ft-bot a{font-family:'DM Mono',monospace;font-size:11px;color:rgba(255,255,255,.2);text-decoration:none;transition:color .2s;}
+.ft-bot a:hover{color:rgba(255,255,255,.5);}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media(max-width:1100px){
+  #hdr{padding:0 24px;}
+  #nav a:not(.ntag){display:none;}
+  #snav{display:none;}
+  .s{padding:80px 24px;}
+  #hero{padding:110px 24px 80px;}
+  .h-metrics{grid-template-columns:1fr 1fr;}
+  .h-ticker{padding:10px 24px;}
+  .r-grid,.shift,.arg-hdr,.roi-grid,.prod-grid,.obj-grid,.roi-calc,.m-wrap{grid-template-columns:1fr;}
+  .shift{border-radius:var(--r12);}
+  .vs-mid{display:none;}
+  .roi-vs{grid-template-columns:1fr;}
+  .roi-calc{grid-column:1;}
+  .id-cards{grid-template-columns:1fr;}
+  .ft-top{grid-template-columns:1fr;text-align:center;}
+  .ft-r{text-align:center;}
+  .ft-sep{display:none;}
+  .ft-p{max-width:100%;}
+  .m-sidebar{display:none;}
+  .analogy{flex-direction:column;text-align:center;padding:36px 24px;}
+}
+@media(max-width:640px){
+  .h-metrics{grid-template-columns:1fr 1fr;}
+  .hm{padding:18px 16px;}
+  .silence{padding:44px 24px;}
+  .roi-pc,.roi-bk{padding:32px 24px;}
+  .roi-calc{padding:36px 24px;}
+  .code-seal{padding:36px 28px;}
+  footer{padding:52px 24px 36px;}
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<!-- ════════════════════════════════════════ HEADER -->
+<header id="hdr">
+  <a href="#hero" class="logo-link">
+    <!-- Logo OOB fidèle : lettres rondes empilées, orange + navy, style Orange Business -->
+    <svg class="logo-svg" viewBox="0 0 210 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Fond carré arrondi orange pour le O initial -->
+      <rect x="0" y="8" width="56" height="56" rx="12" fill="#FF5500"/>
+      <!-- Lettre O en creux sur fond orange -->
+      <circle cx="28" cy="36" r="14" stroke="white" stroke-width="5" fill="none"/>
+      <!-- OOB texte -->
+      <text x="70" y="28" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="26" font-weight="800" fill="#18284A" letter-spacing="-0.5">OOB</text>
+      <!-- Sous-titre -->
+      <text x="70" y="48" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="10" font-weight="600" fill="#697589" letter-spacing="1.5">EXPERT ORANGE BUSINESS</text>
+      <!-- Séparateur vertical -->
+      <line x1="62" y1="16" x2="62" y2="56" stroke="#E8E2D9" stroke-width="1.5"/>
+    </svg>
+  </a>
+
+  <nav id="nav">
+    <a href="#realite">Réalité</a>
+    <a href="#methode">Méthode</a>
+    <a href="#roi">ROI</a>
+    <a href="#arsenal">Arsenal</a>
+    <a href="#objections">Objections</a>
+    <div class="ntag">
+      <div class="ndot"></div>
+      <span id="threatNum">—</span>&nbsp;att/min · France
+    </div>
+  </nav>
+</header>
+
+<!-- SIDENAV -->
+<div id="snav">
+  <div class="sd a" data-l="Accueil" data-s="hero"></div>
+  <div class="sd" data-l="La Réalité" data-s="realite"></div>
+  <div class="sd" data-l="Votre Rôle" data-s="identite"></div>
+  <div class="sd" data-l="Méthode" data-s="methode"></div>
+  <div class="sd" data-l="Arguments" data-s="arguments"></div>
+  <div class="sd" data-l="ROI" data-s="roi"></div>
+  <div class="sd" data-l="L'Arsenal" data-s="arsenal"></div>
+  <div class="sd" data-l="Objections" data-s="objections"></div>
+  <div class="sd" data-l="Le Code" data-s="code"></div>
+</div>
+
+<!-- ════════════════════════════════════════ HERO -->
+<section id="hero">
+  <div class="hbg-1"></div><div class="hbg-2"></div>
+  <div class="hbg-3"></div><div class="hbg-4"></div>
+
+  <div class="hero-inner">
+    <div class="h-eyebrow">
+      <div class="h-edot"></div>
+      OOB × Orange Business &nbsp;;&nbsp; N°1 France Mon Réseau Local &nbsp;;&nbsp; Playbook 2026
+    </div>
+
+    <h1 class="h-h1">
+      Votre client<br>
+      sera&nbsp;<span class="orange">attaqué.</span><br>
+      <span class="italic">Serez-vous là ?</span>
+    </h1>
+
+    <p class="h-sub">
+      Le guide opérationnel complet — de la prospection téléphonique à la signature. Scripts prêts à l'emploi, arguments béton, gestion des objections. Zéro improvisation.
+    </p>
+
+    <div class="h-metrics">
+      <div class="hm">
+        <span class="hm-n"><span id="c1">0</span><span class="u">%</span></span>
+        <span class="hm-l">des PME françaises<br>ciblées chaque année</span>
+      </div>
+      <div class="hm">
+        <span class="hm-n"><span id="c2">0</span><span class="u">k€</span></span>
+        <span class="hm-l">coût moyen d'un incident<br>pour une PME</span>
+      </div>
+      <div class="hm">
+        <span class="hm-n"><span id="c3">0</span><span class="u">%</span></span>
+        <span class="hm-l">ferment dans les 6 mois<br>après une cyberattaque</span>
+      </div>
+      <div class="hm">
+        <span class="hm-n">4<span class="u">,80€</span></span>
+        <span class="hm-l">par jour ; protection<br>complète Orange Business</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="h-ticker">
+    <div class="htag"><div class="htdot"></div>Aujourd'hui</div>
+    <span class="h-ticker-text">
+      Depuis minuit en France : <span class="h-ticker-count" id="worldAtk">—</span> tentatives d'intrusion détectées ;
+      <strong>une PME sur deux est sans protection.</strong>
+    </span>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ 01 RÉALITÉ -->
+<section class="s" id="realite" style="background:var(--parchment)">
+  <div class="si">
+    <div class="r-grid">
+
+      <div class="reveal fl">
+        <div class="s-eye">01 — Fondations</div>
+        <h2 class="s-h2">La réalité que vos<br>clients <em>ignorent.</em></h2>
+        <p class="s-lead">Vos clients pensent que ça n'arrive qu'aux grandes entreprises. Ils ont tort. Et vous le savez. Cette information crée une responsabilité.</p>
+        <div class="r-quote">
+          <p>« Ne pas proposer la cybersécurité à un client, c'est le laisser conduire sans frein sur une route verglacée. <strong>Il ne voit pas le danger. Vous, si. Ne pas parler, c'est une faute.</strong> »</p>
+          <div class="r-quote-foot">Règle d'or OOB — non négociable</div>
+        </div>
+      </div>
+
+      <div class="reveal fr" style="padding-top:8px;">
+        <div class="stat-stack">
+          <div class="sc">
+            <div class="sc-n">+<span class="a">400</span>%</div>
+            <div class="sc-info"><h4>Explosion des attaques sur les PME</h4><p>Hausse depuis 2020 selon l'ANSSI. Ce n'est plus une tendance ; c'est une épidémie qui frappe en priorité les structures sans protection.</p></div>
+          </div>
+          <div class="sc danger">
+            <div class="sc-n">72<span class="a" style="font-size:.5em;vertical-align:middle">h</span></div>
+            <div class="sc-info"><h4>Avant de détecter une intrusion</h4><p>3 jours en moyenne pendant lesquels données, fichiers clients et accès sensibles s'évaporent sans que personne ne s'en aperçoive.</p></div>
+          </div>
+          <div class="sc">
+            <div class="sc-n">97<span class="a" style="font-size:.5em;vertical-align:middle">%</span></div>
+            <div class="sc-info"><h4>Des attaques commencent par un e-mail</h4><p>Un clic de votre client sur un lien piégé. Une catastrophe. La Cyberprotection Orange bloque ça avant l'ouverture.</p></div>
+          </div>
+          <div class="sc danger">
+            <div class="sc-n" style="font-size:36px;min-width:100px">0 €</div>
+            <div class="sc-info"><h4>Budget cyber de la majorité de vos clients</h4><p>Aucune protection active. Porte grande ouverte. Ils attendent. Les hackers, eux, n'attendent pas.</p></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ 02 IDENTITÉ -->
+<section class="s" id="identite" style="background:var(--white)">
+  <div class="si">
+    <div class="s-eye reveal">02 — Transformation</div>
+    <h2 class="s-h2 reveal">Vous n'êtes plus<br>un vendeur.<br>Vous êtes <em>un protecteur.</em></h2>
+    <p class="s-lead reveal">Ce changement de posture change tout ; la façon dont votre client vous reçoit, comment il vous écoute, et pourquoi il signe.</p>
+
+    <div class="shift reveal fs">
+      <div class="shift-b">
+        <div class="sh-tag"><div class="sh-tdot"></div>Avant ce playbook</div>
+        <div class="sh-title">Le Technico-Commercial</div>
+        <ul class="sh-list">
+          <li><span class="ic">×</span> Je vends des lignes, de la fibre, des forfaits</li>
+          <li><span class="ic">×</span> La cybersécurité, "c'est pas vraiment mon domaine"</li>
+          <li><span class="ic">×</span> Je parle firewall, Fortinet, Stormshield</li>
+          <li><span class="ic">×</span> J'attends que le sujet vienne naturellement</li>
+          <li><span class="ic">×</span> Je propose uniquement si le client demande</li>
+        </ul>
+      </div>
+      <div class="shift-a">
+        <div class="sh-tag"><div class="sh-tdot"></div>Après ce playbook</div>
+        <div class="sh-title" style="color:var(--white)">Le Protecteur d'Entreprise</div>
+        <ul class="sh-list">
+          <li><span class="ic">✓</span> Je vends la continuité et la survie de l'entreprise</li>
+          <li><span class="ic">✓</span> La cybersécurité est ma responsabilité principale</li>
+          <li><span class="ic">✓</span> Je parle salariés, argent, sérénité, responsabilité</li>
+          <li><span class="ic">✓</span> Je crée l'urgence avant qu'elle se crée seule</li>
+          <li><span class="ic">✓</span> Je propose systématiquement, sans exception</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="id-cards">
+      <div class="idc reveal">
+        <div class="idc-ic">🔐</div>
+        <h3>Vous savez ce qu'ils ignorent</h3>
+        <p>Votre client dort tranquille parce qu'il ne sait pas. Vous savez. Cette asymétrie d'information vous confère une responsabilité morale. Agissez avant l'incident, pas après.</p>
+      </div>
+      <div class="idc reveal" style="transition-delay:.1s">
+        <div class="idc-ic">🤝</div>
+        <h3>Vous êtes déjà leur partenaire</h3>
+        <p>Vous gérez déjà leur infrastructure Orange. Ils vous font confiance. La cybersécurité est la continuité naturelle de cette relation — pas une vente supplémentaire, une protection logique.</p>
+      </div>
+      <div class="idc reveal" style="transition-delay:.2s">
+        <div class="idc-ic">⚖️</div>
+        <h3>NIS2 : la loi vous aide</h3>
+        <p>Depuis 2024, la directive NIS2 engage la <strong>responsabilité personnelle du dirigeant</strong> en cas d'incident sans protection préventive. Vous ne vendez plus — vous les protégez légalement.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ 03 MÉTHODE -->
+<section class="s" id="methode" style="background:var(--parchment)">
+  <div class="si">
+    <div class="s-eye reveal">03 — Méthode Commerciale</div>
+    <h2 class="s-h2 reveal">La méthode<br><em>Diagnostic Flash.</em></h2>
+    <p class="s-lead reveal">3 étapes, chaque mot est calculé. La discipline fait la différence entre une conversation et une vente. Cliquez sur 📋 pour copier le script directement.</p>
+
+    <div class="m-wrap">
+      <!-- Sidebar -->
+      <div class="m-sidebar reveal fl">
+        <div class="m-nav-title">Les 3 étapes</div>
+        <a href="#step1" class="m-nav-item a">
+          <div class="m-ndot"></div>
+          <span class="m-ntext">01 ; L'Accroche</span>
+        </a>
+        <a href="#step2" class="m-nav-item">
+          <div class="m-ndot"></div>
+          <span class="m-ntext">02 ; La Révélation</span>
+        </a>
+        <a href="#step3" class="m-nav-item">
+          <div class="m-ndot"></div>
+          <span class="m-ntext">03 ; L'Évidence</span>
+        </a>
+
+        <div class="psy-note amber" style="margin-top:28px">
+          <div class="pn-title">🧠 Levier psychologique</div>
+          <p>Les dirigeants de TPE/PME réagissent d'abord à la <strong>peur</strong>, puis au <strong>soulagement</strong>. Créez la prise de conscience ; apportez immédiatement la solution. Jamais l'un sans l'autre.</p>
+        </div>
+        <div class="psy-note green" style="margin-top:10px">
+          <div class="pn-title">💡 Réciprocité (Cialdini)</div>
+          <p>Commencez par offrir une <strong>information utile</strong> (les attaques dans leur secteur) avant de proposer. Ils se sentiront naturellement redevables.</p>
+        </div>
+      </div>
+
+      <!-- Steps -->
+      <div class="m-steps">
+        <div class="step reveal" id="step1">
+          <div class="step-hd">
+            <div class="step-num">01</div>
+            <div>
+              <div class="step-phase">Phase 01 — Au téléphone ; 30 secondes</div>
+              <div class="step-title">L'Accroche — Créer l'intérêt sans mentionner de produit</div>
+            </div>
+          </div>
+          <div class="step-bd">
+            <div class="script" id="sc1">« Bonjour <span class="ph">[Prénom]</span>, c'est <span class="ph">[Votre Nom]</span> d'OOB — on gère votre infrastructure Orange. Je vous appelle parce qu'il y a eu <span class="ph">3 cyberattaques</span> sur des entreprises de votre secteur ce trimestre, dont deux à <span class="ph">[Ville]</span>. Mon rôle est de vérifier rapidement si vos accès sont sécurisés. Vous avez 2 minutes ? »</div>
+            <button class="copy-btn" onclick="copyScript('sc1',this)">📋 Copier ce script</button>
+            <div class="tips">
+              <div class="tip"><div class="tip-ic">✓</div><div class="tip-t">Ne jamais mentionner "pare-feu" ni produit. L'objectif unique : obtenir 2 minutes, pas vendre.</div></div>
+              <div class="tip"><div class="tip-ic">📍</div><div class="tip-t">Personnaliser avec des événements locaux réels. La proximité géographique multiplie l'impact.</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step reveal" style="transition-delay:.1s" id="step2">
+          <div class="step-hd">
+            <div class="step-num">02</div>
+            <div>
+              <div class="step-phase">Phase 02 — La question qui change tout</div>
+              <div class="step-title">La Révélation — Rendre l'invisible visible</div>
+            </div>
+          </div>
+          <div class="step-bd">
+            <div class="script" id="sc2">« <span class="ph">[Prénom]</span>, je vais vous poser une question directe. Si demain matin à 8h vous ouvrez votre ordinateur et tous vos fichiers sont chiffrés — impossible d'y accéder, vos lignes coupées, votre site hors ligne. Combien de temps votre entreprise peut tenir ? 4 heures ? Un jour ? »</div>
+            <button class="copy-btn" onclick="copyScript('sc2',this)">📋 Copier ce script</button>
+            <div class="tips">
+              <div class="tip"><div class="tip-ic">⏸</div><div class="tip-t">Poser la question. S'arrêter. Ne pas enchaîner. Le silence fait le travail — c'est là que la vente se joue.</div></div>
+              <div class="tip"><div class="tip-ic">🚫</div><div class="tip-t">Ne jamais répondre à sa place. Laissez le client calculer la catastrophe lui-même. Sa réponse vaut tous vos arguments.</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step reveal" style="transition-delay:.2s" id="step3">
+          <div class="step-hd">
+            <div class="step-num">03</div>
+            <div>
+              <div class="step-phase">Phase 03 — Le no-brainer ; fermer avec l'évidence</div>
+              <div class="step-title">L'Argument Financier — La question sans "non"</div>
+            </div>
+          </div>
+          <div class="step-bd">
+            <div class="script" id="sc3">« Pour le prix d'un café et d'un croissant par jour — moins de 5€ — une équipe d'experts Orange surveille votre entreprise 24h/24. Si une attaque arrive, elle est bloquée avant même que vous en entendiez parler. Est-ce que la sérénité et la survie de vos <span class="ph">[X salariés]</span> valent moins de 5€ par jour ? »</div>
+            <button class="copy-btn" onclick="copyScript('sc3',this)">📋 Copier ce script</button>
+            <div class="tips">
+              <div class="tip"><div class="tip-ic">👥</div><div class="tip-t">Utiliser le nombre exact de salariés du client. Personnaliser rend la question impossible à éluder.</div></div>
+              <div class="tip"><div class="tip-ic">☕</div><div class="tip-t">Le café-croissant est universel et mémorable. Il dédramatise le coût en une image concrète.</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="silence reveal" style="transition-delay:.3s">
+          <div class="sil-lbl">La question qui résume tout</div>
+          <div class="sil-q">« Si votre entreprise est <strong>paralysée demain</strong> et que vous n'avez rien fait pour l'éviter aujourd'hui — qui regardez-vous dans les yeux pour l'expliquer ? »</div>
+          <div class="sil-note">Silence. Attendre. Ne jamais répondre à sa place.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ 04 ARGUMENTS -->
+<section class="s" id="arguments" style="background:var(--white)">
+  <div class="si">
+    <div class="arg-hdr">
+      <div>
+        <div class="s-eye reveal">04 — En clientèle</div>
+        <h2 class="s-h2 reveal">Usage.<br>Pas <em>technique.</em></h2>
+      </div>
+      <p class="arg-hdr-r reveal">Oubliez Stormshield et Fortinet en rendez-vous. Ces mots ferment les portes. Votre client veut savoir une seule chose : est-ce que son entreprise tourne demain matin ? Répondez à ça.</p>
+    </div>
+
+    <div class="reveal">
+    <table class="arg-t">
+      <thead>
+        <tr>
+          <th style="width:165px">Le besoin</th>
+          <th>Ce que vit le client</th>
+          <th>Ce que lui apporte OOB</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><div class="arg-need">Zéro Interruption</div></td>
+          <td class="arg-use">Son ERP est dans le cloud. Ses commandes passent en ligne. <strong>Chaque heure d'arrêt lui coûte entre 5 000 et 15 000€.</strong> Un ransomware, c'est 3 à 5 jours d'arrêt total.</td>
+          <td class="arg-ben"><strong>Le pare-feu filtre les attaques avant qu'elles entrent.</strong> Zéro crash, zéro chômage technique, zéro client perdu, zéro explication à donner à son banquier.</td>
+        </tr>
+        <tr>
+          <td><div class="arg-need">Mobilité Sécurisée</div></td>
+          <td class="arg-use">Ses commerciaux travaillent depuis leur domicile, des hôtels, des cafés avec le Wi-Fi public. <strong>Chaque connexion non sécurisée est une porte ouverte sur l'entreprise entière.</strong></td>
+          <td class="arg-ben"><strong>La Cyberprotection suit chaque poste partout dans le monde.</strong> Un salarié ouvre un mail piégé dans le TGV à 23h ; l'attaque est stoppée en 3 secondes. Automatiquement.</td>
+        </tr>
+        <tr>
+          <td><div class="arg-need">RGPD & Image</div></td>
+          <td class="arg-use">Il détient des données clients, fournisseurs, salariés. <strong>Une fuite = amende CNIL, procédures judiciaires, presse locale, clients qui partent.</strong></td>
+          <td class="arg-ben"><strong>C'est l'assurance vie de 10 ans de travail.</strong> Une fuite de données peut détruire en 48h une réputation construite en une décennie. OOB empêche cela.</td>
+        </tr>
+        <tr>
+          <td><div class="arg-need">Directive NIS2</div></td>
+          <td class="arg-use">Depuis 2024, la directive NIS2 engage la <strong>responsabilité personnelle du dirigeant</strong> en cas de cyberincident sans mesures préventives. Ce n'est plus optionnel légalement.</td>
+          <td class="arg-ben"><strong>Vous couvrez votre client juridiquement.</strong> Il peut prouver sa diligence en cas de contrôle. Il dort tranquille. Il vous fait confiance. Il vous recommande à ses partenaires.</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ 05 ROI -->
+<section class="s" id="roi" style="background:var(--parchment)">
+  <div class="si">
+    <div class="s-eye reveal">05 — L'Argument Financier</div>
+    <h2 class="s-h2 reveal">Le calcul<br><em>qui ferme.</em></h2>
+    <p class="s-lead reveal">Quand un client hésite encore, il n'hésite pas sur le prix. Il hésite sur la valeur. Ce calcul lui montre en 20 secondes que refuser est la décision la plus coûteuse.</p>
+
+    <div class="roi-grid">
+      <div class="roi-pc reveal fl">
+        <div class="roi-lbl">Protection Complète Orange Business</div>
+        <div class="roi-amt">
+          <span class="roi-cur">€</span>
+          <span class="roi-int">4</span>
+          <span class="roi-dec">,80</span>
+        </div>
+        <div class="roi-per">Par jour ; Pare-feu + 5 postes Cyberprotection</div>
+        <div class="roi-qbox">
+          <p>« M. [Client], pour le prix d'un café et d'un croissant chaque matin, une équipe d'experts Orange surveille votre entreprise <strong>24h/24, 365 jours par an.</strong> La question n'est pas "est-ce cher ?" — c'est "est-ce que mes salariés valent moins de 5€ par jour ?" »</p>
+        </div>
+      </div>
+
+      <div class="reveal fr" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="roi-bk">
+          <div class="bk-hdr">Décomposition tarifaire</div>
+          <div class="bk-row">
+            <div>
+              <div class="bk-name">Pare-feu Orange Business</div>
+              <div class="bk-det">Stormshield ou Fortinet ; Offre Mon Réseau Local</div>
+            </div>
+            <div class="bk-price"><span>€</span>95</div>
+          </div>
+          <div class="bk-row">
+            <div>
+              <div class="bk-name">Cyberprotection × 5 postes</div>
+              <div class="bk-det">10€ / poste / mois ; protection nomade temps réel</div>
+            </div>
+            <div class="bk-price"><span>€</span>50</div>
+          </div>
+          <div class="bk-tot">
+            <div>
+              <div class="bt-lbl">Total mensuel</div>
+              <div class="bt-day">= 4,80€ par jour</div>
+            </div>
+            <div class="bt-num"><span>€</span>145</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="roi-vs reveal fs">
+        <div class="vs-s r">
+          <div class="vs-tag">Sans protection ; coût moyen d'un ransomware</div>
+          <div class="vs-n">50 000 €</div>
+          <div class="vs-d">Rançon, perte d'activité, récupération des données, frais juridiques. Fourchette basse pour une PME.</div>
+        </div>
+        <div class="vs-mid"></div>
+        <div class="vs-s g">
+          <div class="vs-tag">Avec OOB ; protection annuelle complète</div>
+          <div class="vs-n">1 740 €</div>
+          <div class="vs-d">12 mois de surveillance 24/7. Pare-feu + 5 postes. L'attaque est bloquée avant de se produire.</div>
+        </div>
+      </div>
+
+      <!-- Calculateur interactif -->
+      <div class="roi-calc reveal fs">
+        <div>
+          <div class="rc-title">Calculez la protection<br>de votre client</div>
+          <div class="rc-sub">Ajustez selon sa taille réelle</div>
+          <div class="rc-field">
+            <label>Nombre de postes à protéger</label>
+            <input type="range" class="rc-slider" id="sl" min="1" max="20" value="5">
+            <span class="rc-val"><span id="vp">5</span> <span style="color:rgba(255,255,255,.3);font-size:13px">postes</span></span>
+          </div>
+        </div>
+        <div>
+          <div class="rc-r-lbl">Protection mensuelle totale</div>
+          <div class="rc-cost"><span id="cc">145</span><span>€</span></div>
+          <div class="rc-pd" id="cpd">= 4,83€ / jour</div>
+          <div class="rc-div"></div>
+          <div class="rc-risk-lbl">Vs. coût estimé d'un ransomware</div>
+          <div class="rc-risk" id="crisk">50 000€</div>
+          <div class="rc-risk-d">Source : ANSSI 2024 ; fourchette basse</div>
+          <div class="rc-pill" id="cpill">✓ ROI positif dès la 1ère attaque bloquée</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ 06 ARSENAL -->
+<section class="s" id="arsenal" style="background:var(--white)">
+  <div class="si">
+    <div class="s-eye reveal">06 — Référence Produit</div>
+    <h2 class="s-h2 reveal">La stratégie<br><em>double ceinture.</em></h2>
+    <p class="s-lead reveal">Une solution seule ne suffit pas. L'une protège l'entreprise, l'autre protège chaque individu. Ensemble, elles couvrent 100% des vecteurs d'attaque connus.</p>
+
+    <div class="mrl-banner reveal">
+      <div class="mrl-ic">🏆</div>
+      <div>
+        <div class="mrl-lbl">Avantage concurrentiel OOB</div>
+        <div class="mrl-text">OOB est le <strong>premier distributeur de France de l'offre Mon Réseau Local d'Orange Business</strong> — l'offre qui regroupe toutes les solutions de sécurité réseau, dont les pare-feux Stormshield et Fortinet. Vous vendez avec le volume et l'expertise du N°1.</div>
+      </div>
+    </div>
+
+    <div class="prod-grid">
+      <div class="prod reveal fl">
+        <div class="prod-hd">
+          <div class="prod-type">Solution 01 ; Défense Périmétrique ; Mon Réseau Local</div>
+          <div class="prod-name">Pare-feu<br>Stormshield / Fortinet</div>
+          <div class="prod-price">À partir de 95€ / mois</div>
+        </div>
+        <div class="prod-bd">
+          <ul class="prod-ul">
+            <li>Filtre l'intégralité du trafic entrant et sortant sur votre connexion Orange</li>
+            <li>Bloque les intrusions et scans malveillants avant qu'ils atteignent le réseau</li>
+            <li>Gère les accès VPN sécurisés pour les collaborateurs en télétravail</li>
+            <li>Journaux d'activité et alertes en temps réel pour le dirigeant</li>
+            <li>Compatible avec toutes les tailles de TPE/PME ; installation incluse</li>
+          </ul>
+          <div class="prod-meta">
+            <div class="pm-lbl">L'image qui vend</div>
+            <p>« C'est la porte blindée de votre bureau. Quelqu'un essaie d'entrer 10 000 fois par jour. Votre client ne le voit jamais — parce que la porte tient. »</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="prod reveal fr" style="transition-delay:.15s">
+        <div class="prod-hd">
+          <div class="prod-type">Solution 02 ; Défense Individuelle ; Nomade</div>
+          <div class="prod-name">Cyberprotection<br>Orange Business</div>
+          <div class="prod-price">10€ / poste / mois</div>
+        </div>
+        <div class="prod-bd">
+          <ul class="prod-ul">
+            <li>Protège chaque terminal où qu'il se trouve dans le monde</li>
+            <li>Détecte et neutralise ransomwares, phishing et malwares en temps réel</li>
+            <li>Fonctionne sans VPN ni connexion au réseau de l'entreprise</li>
+            <li>Dashboard de supervision centralisé pour le dirigeant</li>
+            <li>Mises à jour automatiques permanentes contre les nouvelles menaces</li>
+          </ul>
+          <div class="prod-meta">
+            <div class="pm-lbl">L'image qui vend</div>
+            <p>« C'est le garde du corps individuel de chaque salarié. Même si votre comptable ouvre un mail piégé dans le TGV à 23h, l'attaque est stoppée en 3 secondes. »</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="analogy reveal">
+      <div class="an-ic">🏠</div>
+      <div>
+        <div class="an-lbl">L'analogie OOB — à retenir et répéter</div>
+        <div class="an-text"><strong>L'un protège votre maison.</strong> L'autre protège vos habitants quand ils sortent. <strong>Sans les deux, une porte reste toujours ouverte.</strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ 07 OBJECTIONS -->
+<section class="s" id="objections" style="background:var(--parchment)">
+  <div class="si">
+    <div class="s-eye reveal">07 — Gestion des Objections</div>
+    <h2 class="s-h2 reveal">Ils diront <em>non.</em><br>Voici comment répondre.</h2>
+    <p class="s-lead reveal">Chaque objection est une question déguisée. Votre client ne refuse pas — il demande à être davantage convaincu. Voici les réponses, prêtes à l'emploi.</p>
+
+    <div class="obj-grid">
+      <div class="obj reveal">
+        <div class="obj-q">
+          <div><div class="obj-q-lbl">Objection fréquente</div><div class="obj-q-text">« C'est trop cher pour nous, on est une petite structure. »</div></div>
+        </div>
+        <div class="obj-a">
+          <div><div class="obj-a-lbl">Votre réponse</div><div class="obj-a-text">« Je comprends. Mais dites-moi — si vos fichiers sont inaccessibles 3 jours, combien vous perdez ? <strong>4,80€ par jour ou 50 000€ en une nuit ?</strong> Les hackers ciblent précisément les petites structures car elles ne sont pas protégées. »</div></div>
+        </div>
+      </div>
+
+      <div class="obj reveal" style="transition-delay:.08s">
+        <div class="obj-q">
+          <div><div class="obj-q-lbl">Objection fréquente</div><div class="obj-q-text">« On a déjà un antivirus, c'est suffisant. »</div></div>
+        </div>
+        <div class="obj-a">
+          <div><div class="obj-a-lbl">Votre réponse</div><div class="obj-a-text">« Un antivirus, c'est bien. Mais c'est une serrure sur une porte sans cadre. <strong>Le pare-feu protège votre connexion Orange — l'antivirus ne peut pas faire ça.</strong> Les deux ensemble, c'est la protection complète. »</div></div>
+        </div>
+      </div>
+
+      <div class="obj reveal" style="transition-delay:.16s">
+        <div class="obj-q">
+          <div><div class="obj-q-lbl">Objection fréquente</div><div class="obj-q-text">« Ça n'arrive pas dans notre secteur / notre région. »</div></div>
+        </div>
+        <div class="obj-a">
+          <div><div class="obj-a-lbl">Votre réponse</div><div class="obj-a-text">« C'est ce que pensaient aussi les entreprises touchées près de chez vous ce trimestre. <strong>Les hackers utilisent des robots automatiques — ils ne choisissent pas la ville, ils cherchent les portes ouvertes.</strong> La vôtre l'est en ce moment. »</div></div>
+        </div>
+      </div>
+
+      <div class="obj reveal" style="transition-delay:.24s">
+        <div class="obj-q">
+          <div><div class="obj-q-lbl">Objection fréquente</div><div class="obj-q-text">« Je vais en parler à mon informaticien d'abord. »</div></div>
+        </div>
+        <div class="obj-a">
+          <div><div class="obj-a-lbl">Votre réponse</div><div class="obj-a-text">« Bien sûr. Je peux lui parler directement si vous voulez — c'est une solution Orange Business, le support est assuré par Orange. <strong>En attendant, on peut activer le pare-feu dès cette semaine ; votre informaticien aura accès au tableau de bord.</strong> »</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ 08 LE CODE -->
+<section class="s" id="code" style="background:var(--white)">
+  <div class="si">
+    <div class="code-wrap">
+      <div class="s-eye reveal" style="justify-content:center">08 — L'Engagement</div>
+      <h2 class="s-h2 reveal" style="text-align:center">Le <em>Code</em><br>OOB.</h2>
+      <p class="s-lead reveal" style="margin-left:auto;margin-right:auto;text-align:center">Ce n'est pas une liste de règles. C'est ce que vous êtes après avoir lu ce playbook — ce que vous appliquez chaque jour, sans exception, sans excuse.</p>
+
+      <ul class="code-list reveal">
+        <li class="code-li">
+          <div class="code-li-n">I</div>
+          <div class="code-li-t"><strong>Je propose la cybersécurité à chaque client, sans exception.</strong> Pas "si j'y pense", pas "si le sujet vient". Systématiquement. C'est mon devoir autant que mon opportunité commerciale.</div>
+        </li>
+        <li class="code-li">
+          <div class="code-li-n">II</div>
+          <div class="code-li-t"><strong>Je parle business, jamais technique.</strong> "Pare-feu UTM" ne signifie rien pour mon client. "Vos 8 salariés ne peuvent plus travailler demain matin" — ça, ça signifie quelque chose. Je parle sa langue.</div>
+        </li>
+        <li class="code-li">
+          <div class="code-li-n">III</div>
+          <div class="code-li-t"><strong>Je crée l'urgence avant qu'elle arrive seule.</strong> Le client qui dit non aujourd'hui m'appellera en larmes dans 3 mois. Ma mission est d'éviter cet appel en agissant maintenant, pas après.</div>
+        </li>
+        <li class="code-li">
+          <div class="code-li-n">IV</div>
+          <div class="code-li-t"><strong>Je maîtrise le calcul du no-brainer.</strong> 4,80€ par jour. 145€ par mois. Face à 50 000€ de dommages minimaux. Je le dis les yeux fermés, avec conviction. C'est mon argument le plus puissant.</div>
+        </li>
+        <li class="code-li">
+          <div class="code-li-n">V</div>
+          <div class="code-li-t"><strong>Je suis le protecteur de l'entreprise de mon client.</strong> Pas son vendeur. Son partenaire de survie. OOB est le N°1 en France sur Mon Réseau Local — je vends avec cette légitimité, cette force, cette responsabilité.</div>
+        </li>
+      </ul>
+
+      <div class="code-seal reveal">
+        <p>« Un chargé d'affaires OOB qui quitte un rendez-vous sans avoir abordé la cybersécurité <strong>n'a pas fait son travail.</strong> Il a laissé une entreprise sans défense face à une menace réelle. Ce playbook existe pour que cela ne se produise plus jamais. »</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft">
+    <div class="ft-top">
+      <div>
+        <!-- Logo footer -->
+        <svg style="height:40px;width:auto;display:block;margin-bottom:14px;" viewBox="0 0 210 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="8" width="56" height="56" rx="12" fill="#FF5500"/>
+          <circle cx="28" cy="36" r="14" stroke="white" stroke-width="5" fill="none"/>
+          <text x="70" y="28" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="26" font-weight="800" fill="white" letter-spacing="-0.5">OOB</text>
+          <text x="70" y="48" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="10" font-weight="600" fill="rgba(255,255,255,0.4)" letter-spacing="1.5">EXPERT ORANGE BUSINESS</text>
+          <line x1="62" y1="16" x2="62" y2="56" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+        </svg>
+        <div class="ft-tag">Expert Orange Business ; N°1 France</div>
+        <p class="ft-p">Premier distributeur de solutions Orange Pro & Orange Business en France ; et <strong>N°1 en France sur l'offre Mon Réseau Local d'Orange Business</strong> (dont font partie les solutions Pare-Feu Stormshield et Fortinet). Ce playbook est le référentiel d'excellence OOB pour la cybersécurité.</p>
+      </div>
+      <div class="ft-sep"></div>
+      <div class="ft-r">
+        <div class="ft-by">Document rédigé par</div>
+        <div class="ft-name">Serhat Erkul</div>
+        <div class="ft-title">Directeur Régional ; Normandie & Île-de-France</div>
+      </div>
+    </div>
+    <div class="ft-bot">
+      <p>OOB × Orange Business ; Playbook Cybersécurité 2026 ; Usage interne exclusif</p>
+      <a href="https://www.groupe-oob.fr" target="_blank">www.groupe-oob.fr</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ════════════════════════════════════════ SCRIPTS -->
+<script>
+/* ── Progress bar ── */
+const pb = document.getElementById('progress');
+window.addEventListener('scroll',()=>{pb.style.width=(window.scrollY/(document.body.scrollHeight-window.innerHeight)*100)+'%';},{passive:true});
+
+/* ── Header ── */
+const hdr=document.getElementById('hdr');
+window.addEventListener('scroll',()=>hdr.classList.toggle('s',window.scrollY>40),{passive:true});
+
+/* ── Threats depuis aujourd'hui ── */
+function secsSinceMidnight(){const n=new Date();return n.getHours()*3600+n.getMinutes()*60+n.getSeconds();}
+// ~4 incidents PME/TPE détectés par minute en France (ANSSI)
+let wCount=Math.floor(secsSinceMidnight()*4/60);
+let tpm=3+Math.floor(Math.random()*3);
+const wEl=document.getElementById('worldAtk');
+const tEl=document.getElementById('threatNum');
+function upThreats(){
+  wCount+=Math.floor(Math.random()*2)+1;
+  tpm=Math.max(2,Math.min(7,tpm+(Math.random()>.5?1:-1)));
+  if(wEl)wEl.textContent=wCount.toLocaleString('fr-FR');
+  if(tEl)tEl.textContent=tpm;
+}
+setInterval(upThreats,1600);upThreats();
+
+/* ── Counters ── */
+function animC(el,target,dur=1900){
+  if(!el)return;
+  const t0=performance.now();
+  const tick=now=>{const p=Math.min((now-t0)/dur,1);const e=1-Math.pow(1-p,4);el.textContent=Math.floor(e*target);if(p<1)requestAnimationFrame(tick);};
+  requestAnimationFrame(tick);
+}
+const mo=new IntersectionObserver(e=>{
+  if(e[0].isIntersecting){
+    animC(document.getElementById('c1'),43,1800);
+    animC(document.getElementById('c2'),150,2000);
+    animC(document.getElementById('c3'),60,1800);
+    mo.disconnect();
+  }
+},{threshold:.3});
+const hm=document.querySelector('.h-metrics');
+if(hm)mo.observe(hm);
+
+/* ── Scroll reveal ── */
+const ro=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('vis');});},{threshold:.08,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal,.sc,.obj,.code-li').forEach(el=>ro.observe(el));
+document.querySelectorAll('.sc').forEach((el,i)=>el.style.transitionDelay=(i*.1)+'s');
+
+/* ── Sidenav ── */
+const secs=['hero','realite','identite','methode','arguments','roi','arsenal','objections','code'];
+const dots=document.querySelectorAll('.sd');
+dots.forEach((d,i)=>d.addEventListener('click',()=>document.getElementById(secs[i])?.scrollIntoView({behavior:'smooth'})));
+function upNav(){
+  const mid=window.scrollY+window.innerHeight*.4;
+  let cur=0;
+  secs.forEach((id,i)=>{const el=document.getElementById(id);if(el&&el.offsetTop<=mid)cur=i;});
+  dots.forEach((d,i)=>d.classList.toggle('a',i===cur));
+}
+window.addEventListener('scroll',upNav,{passive:true});
+
+/* ── Step nav highlight ── */
+const so=new IntersectionObserver(e=>{
+  e.forEach(x=>{
+    const nav=document.querySelector(`.m-nav-item[href="#${x.target.id}"]`);
+    if(nav){document.querySelectorAll('.m-nav-item').forEach(n=>n.classList.remove('a'));if(x.isIntersecting)nav.classList.add('a');}
+  });
+},{threshold:.4});
+['step1','step2','step3'].forEach(id=>{const el=document.getElementById(id);if(el)so.observe(el);});
+
+/* ── Calculator ── */
+const sl=document.getElementById('sl');
+function upCalc(){
+  const p=parseInt(sl.value);
+  document.getElementById('vp').textContent=p;
+  const m=95+p*10;
+  const d=(m/30).toFixed(2);
+  const loss=Math.max(50000,p*7500);
+  const roi=Math.round(loss/m);
+  document.getElementById('cc').textContent=m.toLocaleString('fr-FR');
+  document.getElementById('cpd').textContent='= '+d+'€ / jour';
+  document.getElementById('crisk').textContent=loss.toLocaleString('fr-FR')+'€';
+  document.getElementById('cpill').textContent='✓ ROI positif dès le 1er incident évité (≈ '+roi+'× le coût mensuel)';
+}
+if(sl){sl.addEventListener('input',upCalc);upCalc();}
+
+/* ── Copy scripts ── */
+function copyScript(id,btn){
+  const el=document.getElementById(id);
+  if(!el)return;
+  // Get text without the placeholder spans' extra formatting
+  const text=el.innerText||el.textContent;
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent='✓ Copié !';
+    btn.classList.add('done');
+    setTimeout(()=>{btn.textContent='📋 Copier ce script';btn.classList.remove('done');},2500);
+  }).catch(()=>{
+    btn.textContent='⚠ Sélectionnez manuellement';
+    setTimeout(()=>{btn.textContent='📋 Copier ce script';},2500);
+  });
+}
+</script>
+</body>
+</html>
